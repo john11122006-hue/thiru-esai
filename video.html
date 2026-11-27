@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Video Surprise 🎬</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body class="video-page">
+    <div class="stars"></div>
+    <div class="celebration celebration-video">
+      <span>🎈</span><span>♥</span><span>✦</span><span>💗</span><span>♥</span><span>🎈</span><span>✨</span>
+    </div>
+    <main class="page">
+      <div class="glass-card wide-card">
+        <div class="badge">A SPECIAL VIDEO • 05</div>
+        <h1>Press Play<br><span>For Your Surprise</span></h1>
+
+        <video class="video-box" controls playsinline preload="metadata">
+          <source src="video1.mp4" type="video/mp4">
+        </video>
+
+        <video class="video-box" controls playsinline preload="metadata">
+          <source src="video2.mp4" type="video/mp4">
+        </video>
+
+        <button id="nextPageBtn">
+          Read the Final Message <span>→</span>
+        </button>
+      </div>
+    </main>
+
+    <script>
+      // VIDEO RULES:
+      // 1. Only ONE video can play at a time.
+      // 2. If another video is clicked while one is playing, it is queued.
+      // 3. The queued video starts only after the current video finishes.
+      // 4. Background music stays OFF for the entire video page.
+      // 5. Music resumes only after BOTH videos are finished, or after leaving this page.
+
+      const videos = Array.from(document.querySelectorAll('.video-box'));
+      let activeVideo = null;
+      let queuedVideo = null;
+      let finishedVideos = new Set();
+
+      function tellParent(type) {
+        window.parent.postMessage({ type }, '*');
+      }
+
+      // Entering the video page: background music must be silent.
+      tellParent('video-page-enter');
+
+      videos.forEach((video) => {
+        video.addEventListener('play', () => {
+          // If another video is already playing, do NOT allow this one to play now.
+          if (activeVideo && activeVideo !== video && !activeVideo.ended) {
+            video.pause();
+            video.currentTime = video.currentTime || 0;
+            queuedVideo = video;
+            return;
+          }
+
+          activeVideo = video;
+          tellParent('video-playing');
+        });
+
+        video.addEventListener('ended', () => {
+          finishedVideos.add(video);
+
+          if (activeVideo === video) {
+            activeVideo = null;
+          }
+
+          // If another video was requested, start it ONLY now.
+          if (queuedVideo && queuedVideo !== video) {
+            const nextVideo = queuedVideo;
+            queuedVideo = null;
+            activeVideo = nextVideo;
+            nextVideo.play().catch(() => {
+              activeVideo = null;
+            });
+            return;
+          }
+
+          // Both videos have finished -> background music can resume.
+          if (finishedVideos.size === videos.length) {
+            tellParent('all-videos-ended');
+          }
+        });
+
+        // Manual pause: keep music OFF. The user is still on the video page.
+        video.addEventListener('pause', () => {
+          if (!video.ended) {
+            if (activeVideo === video) {
+              // Do not switch active video until this video is finished.
+              activeVideo = null;
+            }
+            tellParent('video-paused');
+          }
+        });
+      });
+
+      document.getElementById('nextPageBtn').addEventListener('click', () => {
+        // Leaving the video page means music should automatically continue.
+        tellParent('leave-video-page');
+        location.href = 'final.html';
+      });
+    </script>
+  </body>
+</html>

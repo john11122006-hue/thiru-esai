@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Midnight Birthday ✨</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    html, body { margin:0; width:100%; height:100%; overflow:hidden; }
+    #pageFrame { width:100%; height:100%; border:0; display:block; }
+    .persistent-music {
+      position:fixed; right:18px; bottom:18px; z-index:99999;
+      border:0; border-radius:999px; padding:12px 18px; cursor:pointer;
+      font:600 14px/1.2 Arial,sans-serif; background:rgba(20,20,30,.8);
+      color:#fff; backdrop-filter:blur(10px);
+    }
+  </style>
+</head>
+<body>
+  <audio id="persistentMusic" src="song.mpeg" preload="auto" loop></audio>
+  <button id="persistentMusicToggle" class="persistent-music">🎵 Start Music</button>
+  <iframe id="pageFrame" src="login.html" title="Birthday Surprise"></iframe>
+
+  <script>
+    const music = document.getElementById('persistentMusic');
+    const toggle = document.getElementById('persistentMusicToggle');
+
+    music.volume = 0.35;
+
+    function updateMusicButton() {
+      toggle.textContent = music.paused ? '🎵 Start Music' : '🔊 Music On';
+    }
+
+    window.startMusic = function () {
+      if (localStorage.getItem('birthdayMusic') === 'off') return;
+      music.play().then(updateMusicButton).catch(updateMusicButton);
+    };
+
+    window.pauseMusic = function () {
+      music.pause();
+      updateMusicButton();
+    };
+
+    window.resumeMusic = function () {
+      if (localStorage.getItem('birthdayMusic') !== 'off') {
+        music.play().catch(() => {});
+      }
+      updateMusicButton();
+    };
+
+    toggle.addEventListener('click', () => {
+      if (music.paused) {
+        localStorage.setItem('birthdayMusic', 'on');
+        window.startMusic();
+      } else {
+        localStorage.setItem('birthdayMusic', 'off');
+        window.pauseMusic();
+      }
+    });
+
+    // If music was already enabled, try to restore it.
+    if (localStorage.getItem('birthdayMusic') === 'on') {
+      window.startMusic();
+    }
+
+    // Messages from the pages inside the iframe.
+    window.addEventListener('message', (event) => {
+      if (event.data === 'birthday-login-success') {
+        localStorage.setItem('birthdayMusic', 'on');
+        window.startMusic();
+        return;
+      }
+
+      const type = event.data?.type;
+
+      // The entire video page is silent except for the video's own sound.
+      if (type === 'video-page-enter' || type === 'video-playing' || type === 'video-paused') {
+        window.pauseMusic();
+        return;
+      }
+
+      // Both videos have completed. Resume the same background song.
+      if (type === 'all-videos-ended' || type === 'leave-video-page') {
+        window.resumeMusic();
+      }
+    });
+
+    updateMusicButton();
+  </script>
+</body>
+</html>

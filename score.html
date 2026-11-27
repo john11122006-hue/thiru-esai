@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>
+      Your Quiz Score ❤️
+    </title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body class="score-page">
+    <div class="stars">
+    </div>
+    <div class="celebration celebration-score">
+      <span>
+        ♥
+      </span>
+      <span>
+        💖
+      </span>
+      <span>
+        ♥
+      </span>
+      <span>
+        ✨
+      </span>
+      <span>
+        💕
+      </span>
+      <span>
+        ♥
+      </span>
+      <span>
+        💗
+      </span>
+      <span>
+        ✨
+      </span>
+    </div>
+    <main class="page">
+      <section class="glass-card score-card">
+        <div class="badge">
+          QUIZ COMPLETE • 02
+        </div>
+        <div class="score-heart">
+          💖
+        </div>
+        <p class="eyebrow">
+          You made it through all ten questions
+        </p>
+        <h1>
+          Your Score
+          <br>
+          <span id="scoreText">
+            0 / 10
+          </span>
+        </h1>
+        <div class="score-ring">
+          <strong id="scorePercent">
+            0%
+          </strong>
+          <small>
+            Well Done!
+          </small>
+        </div>
+        <p class="score-message" id="scoreMessage">
+        </p>
+        <button onclick="location.href='wish.html'">
+          Open Birthday Wish 🎂
+          <span>
+            →
+          </span>
+        </button>
+      </section>
+    </main>
+    <script>
+  const s = Number(
+    localStorage.getItem('birthdayQuizScore') || 0
+  );
+
+  const t = Number(
+    localStorage.getItem('birthdayQuizTotal') || 10
+  );
+
+  document.getElementById('scoreText').textContent =
+    `${s} / ${t}`;
+
+  document.getElementById('scorePercent').textContent =
+    Math.round(s / t * 100) + '%';
+
+  document.getElementById('scoreMessage').textContent =
+    s === t
+      ? 'Perfect score! Now the real birthday surprise begins. ❤️'
+      : s >= 7
+        ? 'Beautiful! You did great. Now open your birthday surprise. 💕'
+        : 'Nice try! The birthday surprise is waiting for you. 💗';
+</script>
+  </body>
+</html>

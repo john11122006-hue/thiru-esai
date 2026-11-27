@@ -1,0 +1,30 @@
+LIFE BIRTHDAY WEBSITE - LINE BY LINE CODE
+
+All HTML, CSS and JavaScript source files in this ZIP are formatted with separate readable lines.
+
+HTML pages:
+- index.html   = Login page
+- quiz.html    = 10-question quiz + music
+- score.html   = Quiz score + music
+- wish.html    = Birthday wish + 10 wish images + music
+- photos.html  = Little Moments + 10 photos + music
+- video.html   = Video page + music
+- final.html   = Final message + music
+
+JavaScript:
+- login.js  = Login checking
+- quiz.js   = Quiz questions, score and navigation
+- js/music.js  = Background music control
+- js/effects.js = Extra effects placeholder
+
+CSS:
+- style.css = Complete dark/premium design and animations
+
+Music:
+- music/background.wav
+
+Photos:
+- photos/photo1.jpg through photo10.jpg
+
+Video:
+- Put your video at: video/surprise.mp4
